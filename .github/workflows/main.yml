@@ -25,7 +25,11 @@ jobs:
 
       - name: Dosya Yapisini Duzenle ve Derle
         run: |
-          mkdir -p src/components src/utils src/services src/types src/constants
+          mkdir -p src/components src/utils src/services src/types src/constants assets/images
+          cp -r public/assets/* assets/ 2>/dev/null || true
+          cp -r public/assets/* assets/images/ 2>/dev/null || true
+          cp -r public/* assets/ 2>/dev/null || true
+          cp -r public/* assets/images/ 2>/dev/null || true
           cp *.tsx src/ 2>/dev/null || true
           cp *.tsx src/components/ 2>/dev/null || true
           for f in *.ts; do

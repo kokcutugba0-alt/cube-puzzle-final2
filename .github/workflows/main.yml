@@ -28,9 +28,6 @@ jobs:
           mkdir -p src/components src/utils src/services src/types src/constants assets/images
           find public -type f \( -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" -o -name "*.webp" \) -exec cp {} assets/ \; 2>/dev/null || true
           find public -type f \( -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" -o -name "*.webp" \) -exec cp {} assets/images/ \; 2>/dev/null || true
-          if [ ! -f "assets/images/level_stars_star_1766510346896.jpg" ]; then
-            cp icon.png assets/images/level_stars_star_1766510346896.jpg 2>/dev/null || cp public/icon.jpg assets/images/level_stars_star_1766510346896.jpg 2>/dev/null || true
-          fi
           cp *.tsx src/ 2>/dev/null || true
           cp *.tsx src/components/ 2>/dev/null || true
           for f in *.ts; do
@@ -43,6 +40,30 @@ jobs:
             fi
           done
           cp *.css src/ 2>/dev/null || true
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const fallback = fs.existsSync("icon.png") ? "icon.png" : (fs.existsSync("public/icon.jpg") ? "public/icon.jpg" : null);
+            function scan(dir) {
+              if (!fs.existsSync(dir)) return;
+              for (const f of fs.readdirSync(dir)) {
+                const p = path.join(dir, f);
+                if (fs.statSync(p).isDirectory()) scan(p);
+                else if (/\.(tsx|ts|jsx|js)$/.test(p)) {
+                  const content = fs.readFileSync(p, "utf8");
+                  const matches = content.matchAll(/["'\''](\.\.?\/[^"'\'']+\.(?:png|jpg|jpeg|webp|gif|svg|mp3|wav|ogg|mp4))["'\'']/gi);
+                  for (const m of matches) {
+                    const resolved = path.resolve(path.dirname(p), m[1]);
+                    if (!fs.existsSync(resolved) && fallback) {
+                      fs.mkdirSync(path.dirname(resolved), { recursive: true });
+                      fs.copyFileSync(fallback, resolved);
+                    }
+                  }
+                }
+              }
+            }
+            scan("src");
+          '
           npm install
           npm run build
           mkdir -p dist/assets

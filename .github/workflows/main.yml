@@ -26,10 +26,11 @@ jobs:
       - name: Dosya Yapisini Duzenle ve Derle
         run: |
           mkdir -p src/components src/utils src/services src/types src/constants assets/images
-          cp -r public/assets/* assets/ 2>/dev/null || true
-          cp -r public/assets/* assets/images/ 2>/dev/null || true
-          cp -r public/* assets/ 2>/dev/null || true
-          cp -r public/* assets/images/ 2>/dev/null || true
+          find public -type f \( -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" -o -name "*.webp" \) -exec cp {} assets/ \; 2>/dev/null || true
+          find public -type f \( -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" -o -name "*.webp" \) -exec cp {} assets/images/ \; 2>/dev/null || true
+          if [ ! -f "assets/images/level_stars_star_1766510346896.jpg" ]; then
+            cp icon.png assets/images/level_stars_star_1766510346896.jpg 2>/dev/null || cp public/icon.jpg assets/images/level_stars_star_1766510346896.jpg 2>/dev/null || true
+          fi
           cp *.tsx src/ 2>/dev/null || true
           cp *.tsx src/components/ 2>/dev/null || true
           for f in *.ts; do
